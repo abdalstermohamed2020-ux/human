@@ -1,0 +1,21 @@
+import { Calendar, MessageSquare, MoreVertical, Plus, Search } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Badge, Button, Modal } from "../components/ui";
+import { avatars } from "../data/mockData";
+import { useApp } from "../context/AppContext";
+import type { Priority, TaskStatus } from "../types";
+
+const columns: TaskStatus[] = ["To-do","In Progress","In Review","Completed Tasks"];
+
+export function TasksPage() {
+  const [search,setSearch]=useState("");
+  return <div className="p-[clamp(18px,4.5vw,64px)] pt-10"><div className="mb-7 flex flex-wrap gap-4"><label className="flex w-full max-w-xs items-center gap-2 rounded-full bg-slate-200 px-4 py-3"><Search size={18}/><input value={search} onChange={(e)=>setSearch(e.target.value)} className="w-full bg-transparent outline-none" placeholder="Search"/></label><select className="rounded-full border bg-transparent px-4"><option>Project 1</option><option>SepetGo</option></select><select className="rounded-full border bg-transparent px-4"><option>My Task</option><option>All Tasks</option></select></div><TaskBoard search={search}/></div>;
+}
+
+export function TaskBoard({ compact=false, search="" }: {compact?:boolean;search?:string}) {
+  const { state,addTask,moveTask }=useApp();
+  const [creating,setCreating]=useState<TaskStatus|null>(null);
+  const [form,setForm]=useState({title:"",priority:"Medium" as Priority});
+  const submit=(e:FormEvent)=>{e.preventDefault();if(form.title.trim()&&creating){addTask(form.title,creating,form.priority);setCreating(null);setForm({title:"",priority:"Medium"});}};
+  return <><div className={`grid gap-5 ${compact?"lg:grid-cols-4":"md:grid-cols-2 xl:grid-cols-4"}`}>{columns.map((column,i)=><section key={column} className="min-h-[610px] overflow-hidden rounded-2xl border bg-white"><header className={`flex items-center p-5 text-sm font-semibold ${["bg-slate-50","bg-blue-50","bg-pink-50","bg-green-50"][i]}`}><span className="mr-2 size-1.5 rounded-full bg-purple-600"/>{column}<MoreVertical className="ml-auto" size={18}/></header><div className="p-4"><button onClick={()=>setCreating(column)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-dashed border-blue-500 py-3 text-sm text-blue-600 hover:bg-blue-50">Add Task <Plus size={16}/></button>{state.tasks.filter((t)=>t.status===column&&t.title.toLowerCase().includes(search.toLowerCase())).map((task)=><article key={task.id} className="mb-4 rounded-2xl bg-[#f6f8fa] p-4"><div className="flex items-start justify-between gap-2"><strong className="text-sm">{task.title}</strong><Badge tone={task.priority==="High"?"red":task.priority==="Medium"?"yellow":"green"}>{task.priority}</Badge></div><p className="mt-3 min-h-10 text-xs text-slate-600">{task.description}</p>{column==="In Progress"&&<><div className="mt-3 flex justify-between text-xs"><span>Progress</span><span>{task.progress}%</span></div><div className="mt-1 h-1 rounded bg-slate-200"><div className="h-full w-2/3 bg-blue-600"/></div></>}<div className="mt-5 flex items-center text-xs"><div className="flex">{avatars.slice(0,3).map(a=><img key={a} src={a} className="-ml-2 size-6 rounded-full border-2 border-white object-cover first:ml-0" alt=""/>)}</div><span className="ml-auto flex items-center gap-1"><MessageSquare size={13}/> 8　<Calendar size={13}/> {task.due}</span></div><select aria-label={`Move ${task.title}`} value={task.status} onChange={(e)=>moveTask(task.id,e.target.value as TaskStatus)} className="mt-4 w-full rounded-lg border bg-white p-2 text-xs">{columns.map(c=><option key={c}>{c}</option>)}</select></article>)}</div></section>)}</div>{creating&&<Modal title={`Add task to ${creating}`} onClose={()=>setCreating(null)}><form onSubmit={submit} className="space-y-4"><input autoFocus value={form.title} onChange={(e)=>setForm({...form,title:e.target.value})} placeholder="Task name" className="w-full rounded-xl border p-3" required/><select value={form.priority} onChange={(e)=>setForm({...form,priority:e.target.value as Priority})} className="w-full rounded-xl border p-3"><option>High</option><option>Medium</option><option>Low</option></select><Button className="w-full">Create Task</Button></form></Modal>}</>;
+}

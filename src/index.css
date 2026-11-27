@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: "Inter:Extra Bold";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+}
+@font-face {
+  font-family: "Inter:Bold";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+}
+@font-face {
+  font-family: "Inter:Semi Bold";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+}
+@font-face {
+  font-family: "Inter:Medium";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+}
+@font-face {
+  font-family: "Inter:Regular";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+}
+
+@layer base {
+  * { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+  body { min-width: 320px; background: #f6f8fa; color: #000712; font-family: "Inter:Regular", Inter, sans-serif; }
+  button, a, select { cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #0866ff; outline-offset: 2px; }
+  th { padding: 16px 8px; font-weight: 500; }
+}
+
+@layer components {
+  .page-title { font-family: "Inter:Semi Bold", Inter, sans-serif; font-size: clamp(30px, 3vw, 42px); line-height: 1.2; font-weight: 600; }
+  .section-title { font-family: "Inter:Medium", Inter, sans-serif; font-size: 20px; line-height: 1.5; font-weight: 500; }
+  .auth-field { display: flex; align-items: center; gap: 12px; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; color: #718096; background: #f9fafb; }
+  .auth-field:focus-within { border-color: #2563eb; box-shadow: 0 0 0 4px #eff6ff; }
+  .auth-field input { width: 100%; background: transparent; outline: none; }
+  .animate-page { animation: page-in .3s cubic-bezier(.42,0,1,1); }
+}
+
+.report-bar-0 { height: 45%; }.report-bar-1 { height: 70%; }.report-bar-2 { height: 58%; }
+.report-bar-3 { height: 90%; }.report-bar-4 { height: 76%; }.report-bar-5 { height: 86%; }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
